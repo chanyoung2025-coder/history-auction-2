@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>역사 감정사: 진품명품 경매</title>
+  <meta name="description" content="역사적 유물과 예술품을 감별하여 자산을 지키고 진품을 수집하는 프리미엄 경매 시뮬레이션 웹 게임">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- 헤더 -->
+    <header>
+      <h1>歷史鑑定士 : 珍品名品</h1>
+      <p>역사 감정사: 진품명품 경매</p>
+    </header>
+
+    <!-- 대시보드 (자산 및 상태) -->
+    <section class="dashboard">
+      <div class="dashboard-card assets-card">
+        <h3>보유 자산</h3>
+        <div class="value" id="player-assets" data-value="1000000">1,000,000원</div>
+      </div>
+      <div class="dashboard-card status-card">
+        <h3>수집 현황</h3>
+        <div class="status-grid">
+          <div class="status-item real">
+            <div class="label">진품 수집</div>
+            <div class="num" id="real-count">0 / 3</div>
+          </div>
+          <div class="status-item fake">
+            <div class="label">위작 수집</div>
+            <div class="num" id="fake-count">0 / 2</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 메인 경매 레이아웃 -->
+    <main class="main-layout">
+      <!-- 좌측: 유물 출품 및 감정 카드 -->
+      <section class="auction-board">
+        <div class="artifact-card" id="artifact-card">
+          <!-- 경매 타이머 바 -->
+          <div class="auction-timer-wrap" id="auction-timer-wrap">
+            <div class="timer-header">
+              <span class="timer-label">⏱ 경매 마감까지</span>
+              <span class="timer-count" id="timer-count">30</span>
+            </div>
+            <div class="timer-bar-bg">
+              <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <div class="ai-bid-status" id="ai-bid-status">
+              <span class="ai-label">🤖 경쟁자 현재 입찰가:</span>
+              <span class="ai-price" id="ai-price">-</span>
+            </div>
+          </div>
+
+          <!-- 비주얼 아트워크 영억 -->
+          <div class="artifact-visual" id="art-image">
+            🏺
+          </div>
+          
+          <div class="artifact-info">
+            <div class="artifact-badge" id="art-period">삼국시대</div>
+            <h2 class="artifact-name" id="art-name">유물 이름</h2>
+            
+            <div class="price-row">
+              <span class="price-label">경매 시작가:</span>
+              <span class="price-value" id="art-price">0원</span>
+            </div>
+
+            <div class="price-row current-price-row">
+              <span class="price-label">현재 낙찰 필요가:</span>
+              <span class="price-value current-price" id="current-bid-price">-</span>
+            </div>
+            
+            <p class="artifact-description" id="art-desc">
+              유물에 대한 역사적인 설명과 출토 배경이 이곳에 표시됩니다.
+            </p>
+            
+            <div class="artifact-clue-box" id="clue-box">
+              <strong>감정관의 힌트:</strong>
+              <span id="art-clue">미세한 흔적이나 재질의 차이를 확인하십시오.</span>
+              <div class="hint-authenticity" id="hint-authenticity" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- 조작계 -->
+          <div class="action-buttons">
+            <button class="btn btn-pass" id="pass-btn">패스 (Pass)</button>
+            <button class="btn btn-hint" id="hint-btn">🔍 힌트 보기 (-20만 원)</button>
+            <button class="btn btn-bid" id="bid-btn">입찰 참여 (Bid)</button>
+            <button class="btn btn-next" id="next-btn">다음 유물 출품</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측: 수집고 (소장 전시실) -->
+      <section class="gallery-panel">
+        <h2 class="panel-title">🏛️ 나의 수집고</h2>
+        <div class="collection-gallery" id="collection-gallery">
+          <div class="empty-gallery">현재 소장한 작품이 없습니다.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 시스템 콘솔 로그창 -->
+    <section class="console-panel">
+      <div class="console-title">경매 상황판 수신 내역</div>
+      <div class="console-body" id="console-body">
+        <!-- 동적 로그 삽입 -->
+      </div>
+    </section>
+
+    <!-- 플레이 방법 가이드 -->
+    <section class="content-section" id="how-to-play">
+      <h2>🎮 플레이 방법</h2>
+      <div class="instruction-grid">
+        <div class="instruction-step">
+          <div class="step-num">01</div>
+          <p><strong>유물 정보 파악:</strong> 매 라운드마다 출품되는 고유 유물의 설명과 <strong>'감정관의 힌트'</strong>를 정밀 분석합니다.</p>
+        </div>
+        <div class="instruction-step">
+          <div class="step-num">02</div>
+          <p><strong>타이머 & AI 경쟁:</strong> 경매 시작 후 30초 안에 결정하세요. 고민이 길어질수록 AI 경쟁자가 입찰가를 자동으로 5~10만 원씩 올립니다!</p>
+        </div>
+        <div class="instruction-step">
+          <div class="step-num">03</div>
+          <p><strong>힌트 구매 (20만 원):</strong> <strong>[힌트 보기]</strong> 버튼으로 진품 여부를 즉시 확인할 수 있습니다. 단, 보유 자산에서 20만 원이 차감됩니다.</p>
+        </div>
+        <div class="instruction-step">
+          <div class="step-num">04</div>
+          <p><strong>승리와 패배 조건:</strong> 진품 <strong>3개</strong>를 수집하면 승리합니다. 단, 위작 <strong>2개</strong>를 수집하거나 자산이 <strong>100만 원 미만</strong>으로 떨어지면 경매장 자격을 박탈당합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 아티스트 스테이트먼트 -->
+    <section class="content-section" id="artist-statement">
+      <h2>✒️ Artist Statement</h2>
+      <div class="statement-text">
+        <p>
+          <strong>&lt;역사 감정사: 진품명품 경매&gt;</strong>는 경매라는 익숙한 경제 활동을 통해 역사적 유물과 예술품을 쉽고 재미있게 알아가는 게임입니다. 단순히 지식을 암기하는 대신, 돈을 걸고 직접 감정사가 되어 진품을 찾는 과정을 통해 역사에 자연스럽게 흥미를 느끼도록 설계했습니다. 인간 기획자와 AI 에이전트가 함께 만든 이 게임을 통해, 당신도 유물 속에 숨겨진 역사의 가치를 찾아보세요!
+        </p>
+      </div>
+
+      <div class="statement-steps">
+        <div class="statement-step-card">
+          <div class="statement-step-icon">🏛️</div>
+          <h3>경매 참여</h3>
+          <p>경매장에 나온 매물을 감정하고 AI 경쟁자보다 빠르게 <strong>입찰 / 패스</strong>를 결정하세요.</p>
+        </div>
+        <div class="statement-step-card">
+          <div class="statement-step-icon">🔍</div>
+          <h3>전략적 선택</h3>
+          <p>필요하다면 <strong>자산을 지불</strong>해 힌트를 얻어 진품을 확실하게 찾아내세요.</p>
+        </div>
+        <div class="statement-step-card">
+          <div class="statement-step-icon">🏆</div>
+          <h3>승리 / 패배</h3>
+          <p>자산 <strong>100만 원</strong> 이상을 유지하며 <strong>진품 3개</strong>를 모으면 승리! 가품 2개를 모으거나 파산하면 종료됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 푸터 및 리셋 컨트롤 -->
+    <div class="footer-controls">
+      <button class="btn-reset-game" id="restart-btn">🔄 경매 초기화</button>
+    </div>
+  </div>
+
+  <!-- 게임종료 오버레이 팝업 모달 -->
+  <div class="overlay" id="game-over-overlay">
+    <div class="overlay-content">
+      <h2 class="overlay-title" id="overlay-title">🏆 감정 성공!</h2>
+      <p class="overlay-reason" id="overlay-reason">안목이 뛰어납니다.</p>
+      <button class="btn btn-restart" id="overlay-restart-btn">처음부터 다시 경매 참여하기</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
